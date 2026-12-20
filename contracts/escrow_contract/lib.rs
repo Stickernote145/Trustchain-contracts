@@ -991,24 +991,26 @@ fn index_page(env: &Env, owner: Address, kind: u32, offset: u32, limit: u32) -> 
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum EscrowError {
-    InvalidFee = 5,
-    InvalidToken = 6,
-    InvalidAmount = 7,
-    NoPendingSettlementChange = 8,
-    InvalidDriver = 10,
-    InvalidParties = 11,
+    // Discriminants start at 300 to avoid any overlap with
+    // shared_types::TrustchainError (1..=15).
+    InvalidFee = 300,
+    InvalidToken = 301,
+    InvalidAmount = 302,
+    NoPendingSettlementChange = 303,
+    InvalidDriver = 304,
+    InvalidParties = 305,
     /// A batch operation (`create_escrows_batch`) exceeded `MAX_BATCH_SIZE`.
-    BatchTooLarge = 12,
-    InvalidSlippageTolerance = 13,
+    BatchTooLarge = 306,
+    InvalidSlippageTolerance = 307,
     /// No peer-contract address change is waiting for confirmation.
-    NoPendingContractChange = 14,
+    NoPendingContractChange = 308,
     /// A peer-contract address change is still within its review period.
-    ContractChangeTimelockNotElapsed = 15,
+    ContractChangeTimelockNotElapsed = 309,
     /// A configuration value is outside its permitted range.
-    InvalidState = 16,
+    InvalidState = 310,
     /// Escrow creation was attempted with no active delivery contract while
     /// standalone mode is disabled.
-    DeliveryContractNotConfigured = 17,
+    DeliveryContractNotConfigured = 311,
 }
 
 #[contracttype]

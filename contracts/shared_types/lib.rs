@@ -52,6 +52,16 @@ pub struct PendingPeerContractChange {
     pub activates_at: u64,
 }
 
+/// A two-step admin handover proposal.  The incoming admin accepts with a
+/// separate `accept_admin_handover` call, preventing a typo from permanently
+/// transferring control to an unusable address.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PendingAdminHandover {
+    pub new_admin: Address,
+    pub proposed_by: Address,
+}
+
 // Event topic constants for on-chain event tracking
 pub mod events {
     use soroban_sdk::{Env, Symbol};
@@ -85,6 +95,11 @@ pub mod events {
     pub const FLEET_DEACTIVATED: &str = "fleet_deactivated";
     pub const FLEET_REACTIVATED: &str = "fleet_reactivated";
     pub const FLEET_OWNER_REASSIGNED: &str = "fleet_owner_reassigned";
+    pub const FLEET_ADMIN_HANDOVER_PROPOSED: &str = "fleet_admin_handover_proposed";
+    pub const FLEET_ADMIN_HANDOVER_ACCEPTED: &str = "fleet_admin_handover_accepted";
+    pub const FLEET_ADMIN_HANDOVER_CANCELLED: &str = "fleet_admin_handover_cancelled";
+    pub const FLEET_OWNER_REASSIGNMENT_CANCELLED: &str = "fleet_owner_reassign_cancelled";
+    pub const FLEET_TREASURY_CHANGE_CANCELLED: &str = "fleet_treasury_change_cancelled";
     pub const FLEET_TREASURY_FORCE_UPDATED: &str = "fleet_treasury_force_updated";
 
     // Dispute resolution topics
@@ -210,6 +225,26 @@ pub mod events {
     /// (e.g. after the original owner key is lost or compromised).
     pub fn fleet_owner_reassigned(env: &Env) -> Symbol {
         Symbol::new(env, FLEET_OWNER_REASSIGNED)
+    }
+
+    pub fn fleet_admin_handover_proposed(env: &Env) -> Symbol {
+        Symbol::new(env, FLEET_ADMIN_HANDOVER_PROPOSED)
+    }
+
+    pub fn fleet_admin_handover_accepted(env: &Env) -> Symbol {
+        Symbol::new(env, FLEET_ADMIN_HANDOVER_ACCEPTED)
+    }
+
+    pub fn fleet_admin_handover_cancelled(env: &Env) -> Symbol {
+        Symbol::new(env, FLEET_ADMIN_HANDOVER_CANCELLED)
+    }
+
+    pub fn fleet_owner_reassignment_cancelled(env: &Env) -> Symbol {
+        Symbol::new(env, FLEET_OWNER_REASSIGNMENT_CANCELLED)
+    }
+
+    pub fn fleet_treasury_change_cancelled(env: &Env) -> Symbol {
+        Symbol::new(env, FLEET_TREASURY_CHANGE_CANCELLED)
     }
 
     /// Emitted when the contract admin force-updates a fleet's treasury

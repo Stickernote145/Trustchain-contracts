@@ -30,15 +30,17 @@ pub enum DataKey {
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum SettlementError {
-    SwapNotImplemented = 1,
-    SwapRouterNotConfigured = 2,
-    InvalidSwapParameters = 3,
-    SwapOutputBelowMinimum = 4,
-    InsufficientSwapBalance = 5,
-    SwapInputNotConsumed = 6,
-    InvalidSwapDeadline = 7,
+    // Discriminants start at 400 to avoid any overlap with
+    // shared_types::TrustchainError (1..=15).
+    SwapNotImplemented = 400,
+    SwapRouterNotConfigured = 401,
+    InvalidSwapParameters = 402,
+    SwapOutputBelowMinimum = 403,
+    InsufficientSwapBalance = 404,
+    SwapInputNotConsumed = 405,
+    InvalidSwapDeadline = 406,
     /// The requested payout token does not implement the token interface.
-    InvalidPreferenceToken = 8,
+    InvalidPreferenceToken = 407,
 }
 
 #[contract]

@@ -683,6 +683,46 @@ impl IdentityReputationContract {
         env.storage().persistent().has(&key)
     }
 
+    /// Extend the TTL of an existing user profile so it is not archived.
+    ///
+    /// Mirrors `extend_driver_profile_ttl`: permissionless, never mutates the
+    /// profile, and returns it so callers can verify it exists (Issue #280).
+    /// Panics with `ProviderNotFound` when no profile was ever registered.
+    pub fn extend_user_profile_ttl(env: Env, user: Address) -> UserProfile {
+        let key = DataKey::UserProfile(user);
+        let profile: UserProfile = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .unwrap_or_else(|| panic_with_error!(&env, TrustchainError::ProviderNotFound));
+        env.storage().persistent().extend_ttl(
+            &key,
+            ttl::LEDGER_TTL_THRESHOLD,
+            ttl::LEDGER_TTL_EXTEND_TO,
+        );
+        profile
+    }
+
+    /// Extend the TTL of an existing `CreditedDelivery` replay-protection
+    /// entry so it is not archived (Issue #280).
+    ///
+    /// Permissionless: anyone may pay to keep the deduplication marker live.
+    /// Returns `true` when the entry exists and was renewed, `false` when it
+    /// does not exist (the caller can distinguish "never credited" from an
+    /// archived entry that needs restoration).
+    pub fn extend_credited_delivery_ttl(env: Env, driver: Address, delivery_id: u64) -> bool {
+        let key = DataKey::CreditedDelivery(driver, delivery_id);
+        if !env.storage().persistent().has(&key) {
+            return false;
+        }
+        env.storage().persistent().extend_ttl(
+            &key,
+            ttl::LEDGER_TTL_THRESHOLD,
+            ttl::LEDGER_TTL_EXTEND_TO,
+        );
+        true
+    }
+
     /// Penalize a driver by `points` (e.g. after an adverse dispute ruling).
     ///
     /// Deliberately **not** gated on driver suspension: penalties must still
